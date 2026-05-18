@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware: TT Motors & L298N | RAS JUST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    body { background-color:#0d0d0d; color:#e5e7eb; font-family:'Segoe UI',sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; color:#9ca3af; font-weight:500; transition:all 0.2s; text-decoration:none; font-size:0.92rem; }
+    .sidebar-link:hover { background:rgba(249,115,22,0.12); color:#f97316; }
+    .sidebar-link.active { background:rgba(249,115,22,0.18); color:#f97316; border-left:3px solid #f97316; }
+    .section-title { font-size:1.7rem; font-weight:700; color:#f97316; margin-bottom:0.5rem; }
+    .card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:1.5rem; }
+    .card-orange { background:#1a1a1a; border:1px solid rgba(249,115,22,0.3); border-radius:12px; padding:1.5rem; }
+    .warn-box { background:rgba(239,68,68,0.08); border-left:4px solid #ef4444; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .info-box { background:rgba(59,130,246,0.08); border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .tip-box  { background:rgba(34,197,94,0.08); border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .concept-box { background:rgba(168,85,247,0.08); border-left:4px solid #a855f7; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    pre { border-radius:10px !important; font-size:0.88rem !important; }
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:#111;} ::-webkit-scrollbar-thumb{background:#f97316;border-radius:3px;}
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="w-64 min-h-screen bg-[#111111] border-r border-[#222] sticky top-0 self-start flex flex-col py-6 px-3 gap-1" style="height:100vh;overflow-y:auto;">
+  <div class="px-4 mb-6">
+    <div class="text-orange-500 font-black text-xl tracking-wide">RAS JUST</div>
+    <div class="text-gray-500 text-xs mt-1">IoT Bootcamp — Session 3</div>
+  </div>
+  <a href="index.html"     class="sidebar-link">🏠 Home &amp; Refresher</a>
+  <a href="hardware.html"  class="sidebar-link active">⚙️ TT Motors &amp; L298N</a>
+  <a href="wiring.html"    class="sidebar-link">🔌 Wiring the RC Car</a>
+  <a href="exercises.html" class="sidebar-link">💡 Class Exercises</a>
+  <a href="project.html"   class="sidebar-link">🚗 Final RC Car Project</a>
+  <div class="mt-auto px-4 pt-6 border-t border-[#222] text-gray-600 text-xs">
+    <div>IEEE RAS JUST Chapter</div>
+    <div class="text-orange-700 mt-1">Session 3 of 4</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto">
+
+  <!-- HERO -->
+  <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d0d0d 0%,#0a1200 60%,#0d0d0d 100%);">
+    <div class="max-w-5xl mx-auto px-8 py-14">
+      <div class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Session 3 → Hardware</div>
+      <h1 class="text-5xl font-black text-white mb-3 leading-tight">TT Motors &amp; L298N</h1>
+      <p class="text-gray-400 max-w-2xl">Why a motor driver is not optional, how the L298N works internally, and exactly which pins control what on the RC car.</p>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-8 py-12 space-y-16">
+
+    <!-- THE PROBLEM: WHY NOT DIRECT? -->
+    <section>
+      <h2 class="section-title">The Problem — Why Can't We Drive Motors Directly?</h2>
+      <p class="text-gray-400 mb-8">The most common question from beginners: "Why can't I just wire the motor directly to a GPIO pin?" Here's the physics.</p>
+
+      <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <!-- ESP32 GPIO -->
+        <div class="card-orange">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-lg">🔲</div>
+            <div>
+              <div class="text-white font-bold">ESP32 GPIO Pin</div>
+              <div class="text-gray-500 text-xs">Signal output only</div>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Voltage Output</span><span class="text-blue-400 font-mono font-bold">3.3 V</span></div>
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Max Current</span><span class="text-blue-400 font-mono font-bold">12 mA</span></div>
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Purpose</span><span class="text-blue-400 font-mono font-bold">Logic signals</span></div>
+            <div class="flex justify-between"><span class="text-gray-400">Can drive a motor?</span><span class="text-red-400 font-bold">❌ NO</span></div>
+          </div>
+        </div>
+        <!-- TT Motor -->
+        <div class="card-orange">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 font-bold text-lg">⚙️</div>
+            <div>
+              <div class="text-white font-bold">TT 6V Gear Motor</div>
+              <div class="text-gray-500 text-xs">Power-hungry actuator</div>
+            </div>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Operating Voltage</span><span class="text-orange-400 font-mono font-bold">3 – 6 V</span></div>
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Operating Current</span><span class="text-orange-400 font-mono font-bold">200 – 400 mA</span></div>
+            <div class="flex justify-between border-b border-[#333] pb-2"><span class="text-gray-400">Stall Current</span><span class="text-orange-400 font-mono font-bold">up to 1.5 A</span></div>
+            <div class="flex justify-between"><span class="text-gray-400">Needs driver?</span><span class="text-green-400 font-bold">✅ YES</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-box mb-6">
+        <div class="text-red-400 font-bold mb-1">⚠️ What Happens If You Skip the Driver?</div>
+        <p class="text-gray-300 text-sm">A motor draws 200–400 mA. A GPIO pin can supply at most 12 mA. Connecting a motor directly to GPIO will instantly <span class="text-red-400 font-semibold">burn out the ESP32's internal voltage regulator</span>, permanently damaging the chip. Always use a motor driver.</p>
+      </div>
+
+      <div class="tip-box">
+        <div class="text-green-400 font-bold mb-1">The Solution: A Motor Driver</div>
+        <p class="text-gray-300 text-sm">A motor driver is a power amplifier. The ESP32 sends a tiny signal (3.3 V, few mA) to the driver. The driver uses that signal to control a large current from the battery (12 V, up to 2 A) and sends that power to the motor. The ESP32 stays safe — it only ever handles logic-level signals.</p>
+      </div>
+    </section>
+
+    <!-- TT MOTOR SECTION -->
+    <section>
+      <h2 class="section-title">The TT 6V Gear Motor</h2>
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="space-y-4">
+          <p class="text-gray-300 leading-relaxed">The TT motor (also called a "yellow gear motor") is a DC motor with a built-in plastic gearbox. The gearbox reduces the RPM but multiplies the torque — so although it spins slower than the raw motor, it can push a loaded RC car without straining.</p>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3">How a DC Motor Works</div>
+            <p class="text-gray-300 text-sm leading-relaxed">Inside the motor are a coil (rotor) and magnets (stator). When current flows through the coil, the magnetic field pushes it to spin. <strong class="text-white">Reversing the current direction reverses the spin direction</strong>. This is how we go forward and backward — by flipping which way current flows through the motor.</p>
+          </div>
+          <div class="concept-box">
+            <div class="text-purple-400 font-bold mb-1">Polarity = Direction</div>
+            <p class="text-gray-300 text-sm">If current flows A→B through the motor: it spins forward. If you reverse it B→A: it spins backward. The L298N's H-Bridge circuit handles this reversal electronically based on the IN1/IN2 signals from the ESP32.</p>
+          </div>
+        </div>
+        <div>
+          <img src="tt6v.webp" alt="TT 6V Gear Motor" class="w-full rounded-lg border border-orange-500/30 bg-[#111]"/>
+          <p class="text-gray-500 text-xs text-center mt-2">TT 6V Gear Motor — used on all 4 wheels of the RC car</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- L298N SECTION -->
+    <section>
+      <h2 class="section-title">The L298N Motor Driver</h2>
+      <p class="text-gray-400 mb-8">The L298N is a dual H-Bridge motor driver IC. "Dual" means it controls two motors independently. It can deliver up to 2 A per channel and handle motor voltages up to 46 V.</p>
+
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-8">
+        <div>
+          <img src="l298n.jpg" alt="L298N Motor Driver Module" class="w-full rounded-lg border border-orange-500/30"/>
+          <p class="text-gray-500 text-xs text-center mt-2">L298N Motor Driver Module</p>
+        </div>
+        <div class="space-y-4">
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3">What is an H-Bridge?</div>
+            <p class="text-gray-300 text-sm leading-relaxed mb-3">An H-Bridge is a circuit of 4 electronic switches arranged in the shape of the letter "H". The motor sits in the middle bar. By closing different pairs of switches, you control which direction current flows through the motor.</p>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-green-900/40 border border-green-700/50 rounded p-2"><div class="text-green-400 font-bold mb-1">FORWARD</div><div class="text-gray-400">S1 + S4 CLOSED<br/>Current: L→R</div></div>
+              <div class="bg-blue-900/40 border border-blue-700/50 rounded p-2"><div class="text-blue-400 font-bold mb-1">BACKWARD</div><div class="text-gray-400">S2 + S3 CLOSED<br/>Current: R→L</div></div>
+              <div class="bg-gray-900/40 border border-gray-700/50 rounded p-2"><div class="text-gray-400 font-bold mb-1">STOP</div><div class="text-gray-400">All OPEN<br/>No current</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pin breakdown table -->
+      <h3 class="text-xl font-bold text-white mb-4">L298N Pin Breakdown</h3>
+      <div class="overflow-x-auto rounded-lg border border-[#2a2a2a] mb-8">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-[#1a1a1a] border-b border-[#333]">
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Pin</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Type</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Connected To</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-blue-400 font-bold">IN1, IN2</td>
+              <td class="px-4 py-3"><span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded-full">Direction</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">GPIO 26, 27</td>
+              <td class="px-4 py-3 text-gray-400">Controls direction of Motor A (left motors). IN1=HIGH,IN2=LOW → forward. Reversed → backward.</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-blue-400 font-bold">IN3, IN4</td>
+              <td class="px-4 py-3"><span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded-full">Direction</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">GPIO 14, 12</td>
+              <td class="px-4 py-3 text-gray-400">Controls direction of Motor B (right motors). Same logic as IN1/IN2.</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-purple-400 font-bold">ENA</td>
+              <td class="px-4 py-3"><span class="bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded-full">PWM Speed</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">GPIO 25</td>
+              <td class="px-4 py-3 text-gray-400">PWM signal (0–255) controlling Motor A speed. 0 = stopped, 255 = full speed.</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-purple-400 font-bold">ENB</td>
+              <td class="px-4 py-3"><span class="bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded-full">PWM Speed</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">GPIO 33</td>
+              <td class="px-4 py-3 text-gray-400">PWM signal (0–255) controlling Motor B speed.</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-green-400 font-bold">12V</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full">Power IN</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">Battery (+)</td>
+              <td class="px-4 py-3 text-gray-400">Main power supply for the motors. The L298N passes this high-voltage power to the motors.</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-green-400 font-bold">5V</td>
+              <td class="px-4 py-3"><span class="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full">Power OUT</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">ESP32 VIN</td>
+              <td class="px-4 py-3 text-gray-400">The L298N has an onboard 5V regulator. This powers the ESP32 when a battery is used instead of USB.</td>
+            </tr>
+            <tr class="hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 font-mono text-red-400 font-bold">GND</td>
+              <td class="px-4 py-3"><span class="bg-red-500/20 text-red-400 text-xs px-2 py-1 rounded-full">Ground</span></td>
+              <td class="px-4 py-3 font-mono text-gray-300">Common GND rail</td>
+              <td class="px-4 py-3 text-gray-400">MUST be shared with the ESP32 GND and battery GND. See the wiring page for details.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PWM explanation -->
+      <h3 class="text-xl font-bold text-white mb-4">PWM — How We Control Speed</h3>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="space-y-3">
+          <p class="text-gray-300 text-sm leading-relaxed">PWM (Pulse Width Modulation) is how a digital microcontroller simulates an analog voltage. Instead of outputting a true variable voltage, the ESP32 rapidly switches the pin ON and OFF many times per second. The ratio of ON time to total time is the <strong class="text-white">duty cycle</strong>.</p>
+          <div class="info-box">
+            <div class="text-blue-400 font-bold mb-2">The Formula</div>
+            <p class="text-gray-300 text-sm">Effective Voltage ≈ (duty_cycle / 255) × 3.3 V<br/>The L298N amplifies this to drive the motors at proportional power.</p>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-sm w-24">0 (0%)</span>
+            <div class="flex-1 bg-[#222] rounded h-6 overflow-hidden"><div class="bg-gray-600 h-full" style="width:2%"></div></div>
+            <span class="text-gray-500 text-xs">Motor OFF</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-sm w-24">64 (25%)</span>
+            <div class="flex-1 bg-[#222] rounded h-6 overflow-hidden"><div class="bg-orange-700 h-full" style="width:25%"></div></div>
+            <span class="text-gray-500 text-xs">Slow</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-sm w-24">127 (50%)</span>
+            <div class="flex-1 bg-[#222] rounded h-6 overflow-hidden"><div class="bg-orange-500 h-full" style="width:50%"></div></div>
+            <span class="text-gray-500 text-xs">Medium</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-sm w-24">200 (78%)</span>
+            <div class="flex-1 bg-[#222] rounded h-6 overflow-hidden"><div class="bg-orange-400 h-full" style="width:78%"></div></div>
+            <span class="text-gray-500 text-xs">Fast (default)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-sm w-24">255 (100%)</span>
+            <div class="flex-1 bg-[#222] rounded h-6 overflow-hidden"><div class="bg-orange-300 h-full" style="width:100%"></div></div>
+            <span class="text-gray-500 text-xs">Full Speed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direction Truth Table -->
+      <h3 class="text-xl font-bold text-white mb-4">Complete Direction Truth Table</h3>
+      <div class="overflow-x-auto rounded-lg border border-[#2a2a2a]">
+        <table class="w-full text-sm text-center">
+          <thead>
+            <tr class="bg-[#1a1a1a] border-b border-[#333]">
+              <th class="px-4 py-3 text-orange-400 font-bold text-left">Command</th>
+              <th class="px-4 py-3 text-blue-400 font-bold">IN1</th>
+              <th class="px-4 py-3 text-blue-400 font-bold">IN2</th>
+              <th class="px-4 py-3 text-blue-400 font-bold">IN3</th>
+              <th class="px-4 py-3 text-blue-400 font-bold">IN4</th>
+              <th class="px-4 py-3 text-purple-400 font-bold">ENA / ENB</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 text-left font-bold text-green-400">⬆ Forward</td>
+              <td class="px-4 py-3 text-green-400 font-mono">HIGH</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-green-400 font-mono">HIGH</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-purple-400 font-mono">motorSpeed</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 text-left font-bold text-yellow-400">⬇ Backward</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-green-400 font-mono">HIGH</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-green-400 font-mono">HIGH</td>
+              <td class="px-4 py-3 text-purple-400 font-mono">motorSpeed</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 text-left font-bold text-blue-400">⬅ Turn Left</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-green-400 font-mono">HIGH</td>
+              <td class="px-4 py-3 text-green-400 font-mono">HIGH</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-purple-400 font-mono">motorSpeed</td>
+            </tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 text-left font-bold text-blue-400">➡ Turn Right</td>
+              <td class="px-4 py-3 text-green-400 font-mono">HIGH</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-green-400 font-mono">HIGH</td>
+              <td class="px-4 py-3 text-purple-400 font-mono">motorSpeed</td>
+            </tr>
+            <tr class="hover:bg-[#1f1f1f]">
+              <td class="px-4 py-3 text-left font-bold text-red-400">■ Stop</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-red-400 font-mono">LOW</td><td class="px-4 py-3 text-red-400 font-mono">LOW</td>
+              <td class="px-4 py-3 text-gray-600 font-mono">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-gray-500 text-xs mt-3">Turn Left/Right uses differential (tank) steering: one side drives forward while the other drives backward, spinning the car on the spot.</p>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

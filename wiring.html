@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiring the RC Car | RAS JUST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color:#0d0d0d; color:#e5e7eb; font-family:'Segoe UI',sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; color:#9ca3af; font-weight:500; transition:all 0.2s; text-decoration:none; font-size:0.92rem; }
+    .sidebar-link:hover { background:rgba(249,115,22,0.12); color:#f97316; }
+    .sidebar-link.active { background:rgba(249,115,22,0.18); color:#f97316; border-left:3px solid #f97316; }
+    .section-title { font-size:1.7rem; font-weight:700; color:#f97316; margin-bottom:0.5rem; }
+    .card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:1.5rem; }
+    .card-orange { background:#1a1a1a; border:1px solid rgba(249,115,22,0.3); border-radius:12px; padding:1.5rem; }
+    .warn-box { background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:1.25rem; }
+    .info-box { background:rgba(59,130,246,0.08); border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .tip-box  { background:rgba(34,197,94,0.08); border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:#111;} ::-webkit-scrollbar-thumb{background:#f97316;border-radius:3px;}
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="w-64 min-h-screen bg-[#111111] border-r border-[#222] sticky top-0 self-start flex flex-col py-6 px-3 gap-1" style="height:100vh;overflow-y:auto;">
+  <div class="px-4 mb-6">
+    <div class="text-orange-500 font-black text-xl tracking-wide">RAS JUST</div>
+    <div class="text-gray-500 text-xs mt-1">IoT Bootcamp — Session 3</div>
+  </div>
+  <a href="index.html"     class="sidebar-link">🏠 Home &amp; Refresher</a>
+  <a href="hardware.html"  class="sidebar-link">⚙️ TT Motors &amp; L298N</a>
+  <a href="wiring.html"    class="sidebar-link active">🔌 Wiring the RC Car</a>
+  <a href="exercises.html" class="sidebar-link">💡 Class Exercises</a>
+  <a href="project.html"   class="sidebar-link">🚗 Final RC Car Project</a>
+  <div class="mt-auto px-4 pt-6 border-t border-[#222] text-gray-600 text-xs">
+    <div>IEEE RAS JUST Chapter</div>
+    <div class="text-orange-700 mt-1">Session 3 of 4</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto">
+
+  <!-- HERO -->
+  <div style="background:linear-gradient(135deg,#0d0d0d 0%,#12000a 60%,#0d0d0d 100%);">
+    <div class="max-w-5xl mx-auto px-8 py-14">
+      <div class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Session 3 → Wiring</div>
+      <h1 class="text-5xl font-black text-white mb-3 leading-tight">Wiring the RC Car</h1>
+      <p class="text-gray-400 max-w-2xl">Every connection from ESP32 to L298N, HC-SR04, and Servo — colour-coded, explained, and safety-checked.</p>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-8 py-12 space-y-14">
+
+    <!-- CRITICAL WARNING -->
+    <section>
+      <div class="warn-box flex gap-4 items-start">
+        <div class="text-4xl">⚠️</div>
+        <div>
+          <div class="text-red-400 font-black text-xl mb-2">CRITICAL: The Common Ground Rule</div>
+          <p class="text-gray-200 text-sm leading-relaxed mb-3">This is the single most common wiring mistake that causes circuits to fail silently or behave erratically. <strong class="text-white">The Battery GND, the L298N GND, and the ESP32 GND must ALL be connected together at a single common ground point.</strong></p>
+          <p class="text-gray-400 text-sm leading-relaxed">Here's why: Voltage is always measured <em>relative to a reference point</em>. That reference point is Ground (0 V). If the ESP32 and the L298N don't share the same ground, the IN1–IN4 signals from the ESP32 are meaningless to the L298N — it has no shared reference to measure "HIGH" or "LOW" against. The motor driver simply won't respond to your commands.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLOUR LEGEND -->
+    <section>
+      <h2 class="section-title">Colour Legend</h2>
+      <div class="flex flex-wrap gap-4 mb-2">
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-blue-500 inline-block"></span><span class="text-gray-300 text-sm">ESP32 GPIO</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-orange-500 inline-block"></span><span class="text-gray-300 text-sm">L298N Pins</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-purple-500 inline-block"></span><span class="text-gray-300 text-sm">HC-SR04 Pins</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-green-500 inline-block"></span><span class="text-gray-300 text-sm">Servo Pins</span></div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-red-500 inline-block"></span><span class="text-gray-300 text-sm">GND / Power</span></div>
+      </div>
+    </section>
+
+    <!-- ESP32 PINOUT REFERENCE -->
+    <div class="grid md:grid-cols-3 gap-6 items-start">
+      <div class="md:col-span-1">
+        <img src="image-removebg-preview.png" alt="ESP32 Pinout Reference" class="w-full rounded-lg border border-orange-500/30 bg-[#111] p-2"/>
+        <p class="text-gray-500 text-xs text-center mt-2">ESP32 38-pin Reference</p>
+      </div>
+      <div class="md:col-span-2 space-y-8">
+
+        <!-- L298N TABLE -->
+        <div>
+          <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
+            L298N Motor Driver Connections
+          </h2>
+          <p class="text-gray-500 text-sm mb-4">Connects the ESP32's logic signals to the high-power motor driver.</p>
+          <div class="overflow-x-auto rounded-lg border border-[#2a2a2a]">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-[#1a1a1a] border-b border-[#333]">
+                  <th class="text-left px-4 py-3 text-orange-400 font-bold">L298N Pin</th>
+                  <th class="text-left px-4 py-3 text-blue-400 font-bold">ESP32 Pin</th>
+                  <th class="text-left px-4 py-3 text-gray-400 font-bold">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-purple-400 font-bold">ENA</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 25</td><td class="px-4 py-3 text-gray-400">PWM speed for left motors (Motor A)</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-300 font-bold">IN1</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 26</td><td class="px-4 py-3 text-gray-400">Direction control — Motor A</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-300 font-bold">IN2</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 27</td><td class="px-4 py-3 text-gray-400">Direction control — Motor A</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-300 font-bold">IN3</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 14</td><td class="px-4 py-3 text-gray-400">Direction control — Motor B</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-300 font-bold">IN4</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 12</td><td class="px-4 py-3 text-gray-400">Direction control — Motor B</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-purple-400 font-bold">ENB</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 33</td><td class="px-4 py-3 text-gray-400">PWM speed for right motors (Motor B)</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-green-400 font-bold">12V</td><td class="px-4 py-3 font-mono text-yellow-500">Battery (+)</td><td class="px-4 py-3 text-gray-400">Motor power supply</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-red-400 font-bold">GND</td><td class="px-4 py-3 font-mono text-red-400">Common GND</td><td class="px-4 py-3 text-red-300 font-semibold">Shared with ESP32 GND + Battery (−)</td></tr>
+                <tr class="hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-green-400 font-bold">5V Out</td><td class="px-4 py-3 font-mono text-blue-400">ESP32 VIN</td><td class="px-4 py-3 text-gray-400">Powers the ESP32 from the battery via L298N regulator</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- HC-SR04 TABLE -->
+        <div>
+          <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
+            HC-SR04 Ultrasonic Sensor
+          </h2>
+          <p class="text-gray-500 text-sm mb-4">Measures the distance to objects in front of the car.</p>
+          <div class="overflow-x-auto rounded-lg border border-[#2a2a2a] mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-[#1a1a1a] border-b border-[#333]">
+                  <th class="text-left px-4 py-3 text-purple-400 font-bold">HC-SR04 Pin</th>
+                  <th class="text-left px-4 py-3 text-blue-400 font-bold">Connect To</th>
+                  <th class="text-left px-4 py-3 text-gray-400 font-bold">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-green-400 font-bold">VCC</td><td class="px-4 py-3 font-mono text-yellow-500">5V rail</td><td class="px-4 py-3 text-gray-400">Power supply — sensor needs 5V (NOT 3.3V)</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-purple-400 font-bold">TRIG</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 5</td><td class="px-4 py-3 text-gray-400">Trigger input — ESP32 sends 10 µs pulse to start measurement</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-purple-400 font-bold">ECHO</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 18</td><td class="px-4 py-3 text-gray-400">Echo output — sensor returns HIGH pulse proportional to distance</td></tr>
+                <tr class="hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-red-400 font-bold">GND</td><td class="px-4 py-3 font-mono text-red-400">Common GND</td><td class="px-4 py-3 text-gray-400">Shared ground rail</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-box text-sm">
+            <div class="text-blue-400 font-bold mb-2">How the HC-SR04 Measures Distance</div>
+            <ol class="text-gray-300 space-y-1 list-decimal list-inside">
+              <li>ESP32 pulses TRIG HIGH for 10 microseconds, then LOW.</li>
+              <li>Sensor emits 8 ultrasonic bursts at 40 kHz.</li>
+              <li>Sound bounces off an object and returns to the sensor.</li>
+              <li>ECHO pin goes HIGH for the duration the sound was travelling.</li>
+              <li>ESP32 measures the ECHO duration with <span class="font-mono text-orange-400">pulseIn()</span>.</li>
+              <li>Distance = duration × 0.0343 ÷ 2 (cm). Divide by 2 because sound goes AND returns.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- SERVO TABLE -->
+        <div>
+          <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
+            SG90 Servo Motor
+          </h2>
+          <p class="text-gray-500 text-sm mb-4">Controls the steering angle of the front wheels.</p>
+          <div class="overflow-x-auto rounded-lg border border-[#2a2a2a] mb-4">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-[#1a1a1a] border-b border-[#333]">
+                  <th class="text-left px-4 py-3 text-green-400 font-bold">Wire Colour</th>
+                  <th class="text-left px-4 py-3 text-blue-400 font-bold">Connect To</th>
+                  <th class="text-left px-4 py-3 text-gray-400 font-bold">Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-bold text-yellow-400">Orange / White</td><td class="px-4 py-3 font-mono text-blue-400">GPIO 21</td><td class="px-4 py-3 text-gray-400">PWM signal — controls angle (0°–180°)</td></tr>
+                <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-bold text-red-400">Red</td><td class="px-4 py-3 font-mono text-yellow-500">5V rail</td><td class="px-4 py-3 text-gray-400">Power supply</td></tr>
+                <tr class="hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-bold text-gray-500">Brown / Black</td><td class="px-4 py-3 font-mono text-red-400">Common GND</td><td class="px-4 py-3 text-gray-400">Shared ground</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <img src="Untitled-1.png" alt="HC-SR04 Explanation" class="w-full rounded-lg border border-orange-500/30 bg-white p-2"/>
+            <img src="servo.png" alt="SG90 Servo" class="w-full rounded-lg border border-orange-500/30 bg-white p-2"/>
+          </div>
+        </div>
+
+      </div><!-- end md:col-span-2 -->
+    </div><!-- end grid -->
+
+    <!-- PRE-POWER CHECKLIST -->
+    <section>
+      <h2 class="section-title">Pre-Power Safety Checklist</h2>
+      <p class="text-gray-400 mb-6">Before connecting the battery or USB, verify every item below. A wrong connection can permanently damage components.</p>
+      <div class="grid md:grid-cols-2 gap-4">
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">Common Ground Connected</div><div class="text-gray-500 text-xs mt-1">Battery (−), L298N GND, and ESP32 GND are all joined at one point.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">No Short Circuits</div><div class="text-gray-500 text-xs mt-1">Check that no bare wires touch each other, especially power rails.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">ENA / ENB Jumpers Removed</div><div class="text-gray-500 text-xs mt-1">The L298N ships with jumpers on ENA/ENB. Remove them to use PWM speed control.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">HC-SR04 on 5V (not 3.3V)</div><div class="text-gray-500 text-xs mt-1">The ultrasonic sensor requires 5V. 3.3V will give inaccurate readings or no output.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">IN1/IN2 and IN3/IN4 are crossed</div><div class="text-gray-500 text-xs mt-1">IN1 and IN2 must go to different GPIOs. Never connect them to the same pin.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">Servo Signal on GPIO 21</div><div class="text-gray-500 text-xs mt-1">Orange/white wire to GPIO 21. Red to 5V. Brown/Black to GND.</div></div>
+        </label>
+        <label class="card-orange flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 accent-orange-500"/>
+          <div><div class="text-white font-semibold text-sm">Battery Polarity Correct</div><div class="text-gray-500 text-xs mt-1">Battery (+) to L298N 12V terminal. Battery (−) to common GND. Never reversed.</div></div>
+        </label>
+      </div>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

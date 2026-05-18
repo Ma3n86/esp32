@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise: The Blynk RC Car | RAS JUST IoT Session 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: #111111; color: #f3f4f6; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; }
+
+    .sidebar { background: #0a0a0a; border-right: 1px solid rgba(249,115,22,0.22); width: 256px; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; transition: all 0.18s; border-left: 3px solid transparent; text-decoration: none; color: #9ca3af; margin-bottom: 2px; }
+    .nav-link:hover { background: rgba(249,115,22,0.08); color: #fb923c; border-left-color: rgba(249,115,22,0.45); }
+    .nav-link.active { background: rgba(249,115,22,0.14); color: #f97316; border-left-color: #f97316; }
+    .nav-icon { flex-shrink: 0; }
+
+    .card { background: #1a1a1a; border: 1px solid rgba(249,115,22,0.18); border-radius: 12px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(249,115,22,0.14); color: #f97316; border: 1px solid rgba(249,115,22,0.35); letter-spacing: 0.03em; }
+    .section-label { color: #f97316; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
+
+    .page-title { font-size: 2.2rem; font-weight: 900; color: #fff; line-height: 1.1; }
+    .page-subtitle { color: #9ca3af; font-size: 1rem; margin-top: 6px; }
+
+    /* Blynk widget cards */
+    .widget-card { background: #141414; border: 1px solid rgba(249,115,22,0.2); border-radius: 10px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 14px; transition: border-color 0.15s; }
+    .widget-card:hover { border-color: rgba(249,115,22,0.45); }
+    .widget-icon { width: 44px; height: 44px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+    .vpin { font-family: 'Consolas','Courier New',monospace; font-size: 0.82rem; font-weight: 700; background: rgba(249,115,22,0.14); color: #f97316; padding: 2px 8px; border-radius: 4px; }
+
+    /* Code block */
+    .code-wrapper { border: 1px solid rgba(249,115,22,0.3); border-radius: 12px; overflow: hidden; }
+    .code-header { background: #1c1c1c; border-bottom: 1px solid rgba(249,115,22,0.22); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .hljs { border-radius: 0 !important; margin: 0 !important; padding: 1.5rem 1.75rem !important; max-height: 680px; overflow-y: auto; font-size: 0.88rem !important; line-height: 1.65 !important; }
+
+    .step-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(249,115,22,0.18); border: 1.5px solid #f97316; font-size: 0.72rem; font-weight: 800; color: #f97316; flex-shrink: 0; }
+
+    .vpin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .vpin-table thead th { background: rgba(249,115,22,0.12); color: #f97316; text-align: left; padding: 10px 16px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+    .vpin-table tbody td { padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+    .vpin-table tbody tr:last-child td { border-bottom: none; }
+    .vpin-table tbody tr:hover td { background: rgba(249,115,22,0.04); }
+  </style>
+</head>
+<body style="display:flex;min-height:100vh;">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar fixed left-0 top-0 h-screen overflow-y-auto flex flex-col" style="z-index:50;">
+    <div style="padding:20px;border-bottom:1px solid rgba(249,115,22,0.18);">
+      <div style="color:#f97316;font-size:0.62rem;font-weight:900;letter-spacing:0.22em;text-transform:uppercase;">RAS JUST</div>
+      <div style="color:#ffffff;font-size:1rem;font-weight:700;margin-top:3px;">IoT Course</div>
+      <div class="badge" style="margin-top:10px;">Session 3</div>
+    </div>
+    <nav style="flex:1;padding:14px 10px;">
+      <a href="index.html" class="nav-link">
+        <svg class="nav-icon" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">Home</div>
+          <div style="font-size:0.68rem;opacity:0.6;margin-top:1px;">Session Overview</div>
+        </div>
+      </a>
+      <a href="hardware.html" class="nav-link">
+        <svg class="nav-icon" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">The Mechanics</div>
+          <div style="font-size:0.68rem;opacity:0.6;margin-top:1px;">Motors &amp; L298N</div>
+        </div>
+      </a>
+      <a href="wiring.html" class="nav-link">
+        <svg class="nav-icon" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">Wiring</div>
+          <div style="font-size:0.68rem;opacity:0.6;margin-top:1px;">RC Car Diagram</div>
+        </div>
+      </a>
+      <a href="exercise.html" class="nav-link active">
+        <svg class="nav-icon" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">Exercise</div>
+          <div style="font-size:0.68rem;opacity:0.6;margin-top:1px;">Blynk RC Car</div>
+        </div>
+      </a>
+    </nav>
+    <div style="padding:14px 16px;border-top:1px solid rgba(249,115,22,0.14);">
+      <div style="font-size:0.68rem;color:#6b7280;">IEEE RAS JUST Chapter</div>
+      <div style="font-size:0.68rem;color:rgba(249,115,22,0.55);margin-top:3px;">Session 3 of 6</div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main style="margin-left:256px;padding:2.25rem 2.75rem;min-height:100vh;width:100%;">
+
+    <!-- Page Header -->
+    <div style="margin-bottom:2.25rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(249,115,22,0.18);">
+      <div class="section-label" style="margin-bottom:8px;">Session 3 · Hands-On Exercise</div>
+      <h1 class="page-title">Exercise: The Blynk RC Car</h1>
+      <p class="page-subtitle">Build the Blynk dashboard, flash the firmware, and drive your RC car from your phone.</p>
+    </div>
+
+    <!-- Mission Banner -->
+    <div style="margin-bottom:2rem;border-radius:12px;overflow:hidden;border:1px solid rgba(249,115,22,0.25);">
+      <img src="313.png" alt="Today's Mission: Control RC Car via Blynk" style="width:100%;display:block;">
+    </div>
+
+    <!-- ── Part 1: Blynk Dashboard ── -->
+    <div style="margin-bottom:2.25rem;">
+      <div class="section-label" style="margin-bottom:14px;">Part 01 — Blynk Dashboard Setup</div>
+
+      <div class="card" style="padding:1.75rem;border-left:4px solid #f97316;margin-bottom:1.5rem;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;">
+          <!-- Blynk logo -->
+          <div style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;">
+            <img src="unnamed.png" alt="Blynk" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div>
+            <h2 style="font-size:1.3rem;font-weight:800;color:#fff;">Open the Blynk App &amp; Set Up Your Dashboard</h2>
+            <p style="font-size:0.85rem;color:#9ca3af;margin-top:3px;">Add 6 widgets to the canvas, mapping each one to a Virtual Pin.</p>
+          </div>
+        </div>
+
+        <!-- Steps -->
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.75rem;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span class="step-badge">1</span>
+            <div style="font-size:0.9rem;color:#d1d5db;padding-top:2px;">Open the <strong style="color:#fff;">Blynk</strong> app → Go to your Template → Click <strong style="color:#f97316;">Edit Dashboard</strong></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span class="step-badge">2</span>
+            <div style="font-size:0.9rem;color:#d1d5db;padding-top:2px;">Tap the <strong style="color:#fff;">+ (Add Widget)</strong> button and add the widgets listed in the table below.</div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span class="step-badge">3</span>
+            <div style="font-size:0.9rem;color:#d1d5db;padding-top:2px;">For each widget, tap it to open settings and assign it the correct <strong style="color:#f97316;">Virtual Pin (Vx)</strong> as shown.</div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span class="step-badge">4</span>
+            <div style="font-size:0.9rem;color:#d1d5db;padding-top:2px;">For the buttons: set Mode to <strong style="color:#fff;">Push</strong> (sends 1 when held, 0 when released).</div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span class="step-badge">5</span>
+            <div style="font-size:0.9rem;color:#d1d5db;padding-top:2px;">Save the dashboard and proceed to flash the firmware below.</div>
+          </div>
+        </div>
+
+        <!-- Virtual Pin Table -->
+        <div>
+          <div style="font-size:0.7rem;font-weight:800;color:#f97316;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;">Virtual Pin Mapping</div>
+          <div style="border-radius:10px;overflow:hidden;border:1px solid rgba(249,115,22,0.2);">
+            <table class="vpin-table">
+              <thead>
+                <tr>
+                  <th>Virtual Pin</th>
+                  <th>Widget Type</th>
+                  <th>Label</th>
+                  <th>Settings</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="vpin">V0</span></td>
+                  <td style="color:#d1d5db;">Button</td>
+                  <td style="color:#d1d5db;font-weight:600;">⬆ Forward</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Mode: Push</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Drives car forward while held</td>
+                </tr>
+                <tr>
+                  <td><span class="vpin">V1</span></td>
+                  <td style="color:#d1d5db;">Button</td>
+                  <td style="color:#d1d5db;font-weight:600;">⬇ Backward</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Mode: Push</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Drives car backward while held</td>
+                </tr>
+                <tr>
+                  <td><span class="vpin">V2</span></td>
+                  <td style="color:#d1d5db;">Button</td>
+                  <td style="color:#d1d5db;font-weight:600;">⬅ Left</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Mode: Push</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Turns left while held</td>
+                </tr>
+                <tr>
+                  <td><span class="vpin">V3</span></td>
+                  <td style="color:#d1d5db;">Button</td>
+                  <td style="color:#d1d5db;font-weight:600;">➡ Right</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Mode: Push</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Turns right while held</td>
+                </tr>
+                <tr>
+                  <td><span class="vpin">V4</span></td>
+                  <td style="color:#d1d5db;">Slider</td>
+                  <td style="color:#d1d5db;font-weight:600;">🔧 Servo Angle</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Min: 0 · Max: 180</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Controls servo steering angle</td>
+                </tr>
+                <tr>
+                  <td><span class="vpin">V5</span></td>
+                  <td style="color:#d1d5db;">Gauge / Label</td>
+                  <td style="color:#d1d5db;font-weight:600;">📡 Distance (cm)</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Min: 0 · Max: 400</td>
+                  <td style="color:#9ca3af;font-size:0.82rem;">Displays ultrasonic sensor reading</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget visual cards -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+        <div class="widget-card">
+          <div class="widget-icon" style="background:rgba(249,115,22,0.14);border:1px solid rgba(249,115,22,0.3);">🕹️</div>
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:0.9rem;">4× Push Button</div>
+            <div style="font-size:0.75rem;color:#9ca3af;margin-top:2px;">V0 · V1 · V2 · V3</div>
+            <div style="font-size:0.72rem;color:#f97316;margin-top:4px;">Forward / Back / Left / Right</div>
+          </div>
+        </div>
+        <div class="widget-card">
+          <div class="widget-icon" style="background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.3);">🎚️</div>
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:0.9rem;">1× Slider</div>
+            <div style="font-size:0.75rem;color:#9ca3af;margin-top:2px;">V4 · Range: 0–180</div>
+            <div style="font-size:0.72rem;color:#60a5fa;margin-top:4px;">Servo steering angle</div>
+          </div>
+        </div>
+        <div class="widget-card">
+          <div class="widget-icon" style="background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);">📊</div>
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:0.9rem;">1× Gauge</div>
+            <div style="font-size:0.75rem;color:#9ca3af;margin-top:2px;">V5 · Range: 0–400 cm</div>
+            <div style="font-size:0.72rem;color:#4ade80;margin-top:4px;">Real-time distance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Part 2: Firmware ── -->
+    <div>
+      <div class="section-label" style="margin-bottom:14px;">Part 02 — The Firmware</div>
+
+      <div style="margin-bottom:14px;">
+        <p style="font-size:0.92rem;color:#d1d5db;line-height:1.7;">
+          Copy the complete sketch below into <strong style="color:#fff;">Arduino IDE</strong>. Replace the three placeholder strings at the top with your own Blynk credentials and Wi-Fi details, then upload to your ESP32.
+        </p>
+      </div>
+
+      <!-- Required libraries notice -->
+      <div style="background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.25);border-left:4px solid #f97316;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;gap:12px;">
+        <span style="font-size:1.2rem;flex-shrink:0;">📦</span>
+        <div>
+          <div style="font-size:0.8rem;font-weight:800;color:#f97316;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:5px;">Required Libraries (Install via Library Manager)</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span style="font-family:monospace;font-size:0.85rem;background:#141414;color:#fb923c;border:1px solid rgba(249,115,22,0.25);padding:3px 10px;border-radius:5px;">Blynk</span>
+            <span style="font-family:monospace;font-size:0.85rem;background:#141414;color:#fb923c;border:1px solid rgba(249,115,22,0.25);padding:3px 10px;border-radius:5px;">ESP32Servo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Block -->
+      <div class="code-wrapper">
+        <div class="code-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="code-dots">
+              <span style="background:#ef4444;"></span>
+              <span style="background:#fbbf24;"></span>
+              <span style="background:#4ade80;"></span>
+            </div>
+            <span style="font-size:0.78rem;color:#9ca3af;font-family:monospace;">BlynkRCCar.ino</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:0.7rem;color:#f97316;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">C++ / Arduino</span>
+          </div>
+        </div>
+        <pre class="hljs"><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+BlynkTimer timer;
+Servo myServo;
+
+// L298N pins
+#define IN1 26
+#define IN2 27
+#define IN3 14
+#define IN4 12
+#define ENA 25
+#define ENB 33
+
+// Ultrasonic pins
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+// Servo pin
+#define SERVO_PIN 21
+
+int motorSpeed = 200; // 0-255
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  myServo.attach(SERVO_PIN);
+  myServo.write(90);
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+
+  timer.setInterval(500L, sendDistance);
+}
+
+void loop() {
+  Blynk.run();
+  timer.run();
+}
+
+void motorSpeedWrite() {
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+void stopCar() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
+
+void forward() {
+  motorSpeedWrite();
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void backward() {
+  motorSpeedWrite();
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void left() {
+  motorSpeedWrite();
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void right() {
+  motorSpeedWrite();
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+// V0 forward button
+BLYNK_WRITE(V0) {
+  if (param.asInt() == 1) forward();
+  else stopCar();
+}
+
+// V1 backward button
+BLYNK_WRITE(V1) {
+  if (param.asInt() == 1) backward();
+  else stopCar();
+}
+
+// V2 left button
+BLYNK_WRITE(V2) {
+  if (param.asInt() == 1) left();
+  else stopCar();
+}
+
+// V3 right button
+BLYNK_WRITE(V3) {
+  if (param.asInt() == 1) right();
+  else stopCar();
+}
+
+// V4 servo slider
+BLYNK_WRITE(V4) {
+  int angle = param.asInt();
+  angle = constrain(angle, 0, 180);
+  myServo.write(angle);
+}
+
+// Ultrasonic distance
+float readDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+
+  if (duration == 0) return -1;
+
+  float distance = duration * 0.0343 / 2;
+  return distance;
+}
+
+void sendDistance() {
+  float distance = readDistanceCM();
+
+  Serial.print("Distance: ");
+  Serial.println(distance);
+
+  Blynk.virtualWrite(V5, distance);
+}</code></pre>
+      </div>
+
+      <!-- Code walkthrough -->
+      <div class="card" style="padding:1.5rem;margin-top:1.5rem;">
+        <div style="font-size:0.7rem;font-weight:800;color:#f97316;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;">Code Walkthrough</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="background:#141414;border-radius:8px;padding:12px 14px;border-left:3px solid #f97316;">
+              <div style="font-size:0.78rem;font-weight:700;color:#f97316;margin-bottom:5px;">Setup Phase</div>
+              <div style="font-size:0.82rem;color:#9ca3af;line-height:1.55;">Configures all GPIO pins, attaches servo to GPIO 21, connects to Blynk, and starts the 500 ms distance timer.</div>
+            </div>
+            <div style="background:#141414;border-radius:8px;padding:12px 14px;border-left:3px solid #60a5fa;">
+              <div style="font-size:0.78rem;font-weight:700;color:#60a5fa;margin-bottom:5px;">BLYNK_WRITE(V0–V3)</div>
+              <div style="font-size:0.82rem;color:#9ca3af;line-height:1.55;">Called automatically when a button is pressed/released. Sends 1 on press, 0 on release — allowing push-to-drive behavior.</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="background:#141414;border-radius:8px;padding:12px 14px;border-left:3px solid #4ade80;">
+              <div style="font-size:0.78rem;font-weight:700;color:#4ade80;margin-bottom:5px;">readDistanceCM()</div>
+              <div style="font-size:0.82rem;color:#9ca3af;line-height:1.55;">Fires a 10 µs TRIG pulse and measures the ECHO duration with pulseIn(). Returns -1 if no echo is received (out of range).</div>
+            </div>
+            <div style="background:#141414;border-radius:8px;padding:12px 14px;border-left:3px solid #a78bfa;">
+              <div style="font-size:0.78rem;font-weight:700;color:#a78bfa;margin-bottom:5px;">BLYNK_WRITE(V4)</div>
+              <div style="font-size:0.82rem;color:#9ca3af;line-height:1.55;">Receives the slider value (0–180), constrains it to valid servo range, and writes it to the servo — steering your RC car.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+</body>
+</html>

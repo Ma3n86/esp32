@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Project: RC Car | RAS JUST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    body { background-color:#0d0d0d; color:#e5e7eb; font-family:'Segoe UI',sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; color:#9ca3af; font-weight:500; transition:all 0.2s; text-decoration:none; font-size:0.92rem; }
+    .sidebar-link:hover { background:rgba(249,115,22,0.12); color:#f97316; }
+    .sidebar-link.active { background:rgba(249,115,22,0.18); color:#f97316; border-left:3px solid #f97316; }
+    .section-title { font-size:1.7rem; font-weight:700; color:#f97316; margin-bottom:0.5rem; }
+    .card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:1.5rem; }
+    .card-orange { background:#1a1a1a; border:1px solid rgba(249,115,22,0.3); border-radius:12px; padding:1.5rem; }
+    .warn-box { background:rgba(249,115,22,0.08); border-left:4px solid #f97316; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .info-box { background:rgba(59,130,246,0.08); border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .tip-box  { background:rgba(34,197,94,0.08); border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .success-box { background:rgba(34,197,94,0.10); border:1px solid rgba(34,197,94,0.3); border-radius:12px; padding:1.5rem; }
+    pre { border-radius:10px !important; font-size:0.85rem !important; }
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:#111;} ::-webkit-scrollbar-thumb{background:#f97316;border-radius:3px;}
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="w-64 min-h-screen bg-[#111111] border-r border-[#222] sticky top-0 self-start flex flex-col py-6 px-3 gap-1" style="height:100vh;overflow-y:auto;">
+  <div class="px-4 mb-6">
+    <div class="text-orange-500 font-black text-xl tracking-wide">RAS JUST</div>
+    <div class="text-gray-500 text-xs mt-1">IoT Bootcamp — Session 3</div>
+  </div>
+  <a href="index.html"     class="sidebar-link">🏠 Home &amp; Refresher</a>
+  <a href="hardware.html"  class="sidebar-link">⚙️ TT Motors &amp; L298N</a>
+  <a href="wiring.html"    class="sidebar-link">🔌 Wiring the RC Car</a>
+  <a href="exercises.html" class="sidebar-link">💡 Class Exercises</a>
+  <a href="project.html"   class="sidebar-link active">🚗 Final RC Car Project</a>
+  <div class="mt-auto px-4 pt-6 border-t border-[#222] text-gray-600 text-xs">
+    <div>IEEE RAS JUST Chapter</div>
+    <div class="text-orange-700 mt-1">Session 3 of 4</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto">
+
+  <!-- HERO -->
+  <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d0d0d 0%,#1a0800 60%,#0d0d0d 100%);">
+    <img src="bg2.png" alt="" class="absolute inset-0 w-full h-full object-cover opacity-10 pointer-events-none"/>
+    <div class="relative z-10 max-w-5xl mx-auto px-8 py-16">
+      <div class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Session 3 → Final Project</div>
+      <h1 class="text-5xl font-black text-white mb-3 leading-tight">Cloud-Controlled RC Car</h1>
+      <p class="text-orange-400 text-xl font-semibold mb-5">Drive from anywhere. Your phone. Your car. The internet.</p>
+      <p class="text-gray-400 max-w-2xl text-base leading-relaxed">This project brings together everything from today's session: ESP32 WiFi, Blynk Virtual Pins, L298N motor control, HC-SR04 ultrasonic sensing, and SG90 servo steering — all in one cohesive firmware.</p>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-8 py-12 space-y-14">
+
+    <!-- THE GOAL -->
+    <section>
+      <h2 class="section-title">The Goal</h2>
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="card text-center">
+          <div class="text-3xl mb-2">📱</div>
+          <div class="text-white font-bold text-sm mb-1">Phone</div>
+          <div class="text-gray-500 text-xs">Blynk app with direction buttons, speed slider, distance gauge</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-3xl mb-2">☁️</div>
+          <div class="text-white font-bold text-sm mb-1">Cloud</div>
+          <div class="text-gray-500 text-xs">Blynk servers relay commands to the ESP32 over the internet</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-3xl mb-2">🔲</div>
+          <div class="text-white font-bold text-sm mb-1">ESP32</div>
+          <div class="text-gray-500 text-xs">Firmware processes commands and drives motor/servo signals</div>
+        </div>
+        <div class="card text-center">
+          <div class="text-3xl mb-2">🚗</div>
+          <div class="text-white font-bold text-sm mb-1">RC Car</div>
+          <div class="text-gray-500 text-xs">L298N drives 4 motors. Servo steers. Ultrasonic reads distance.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SETUP -->
+    <section>
+      <h2 class="section-title">Blynk Dashboard Setup</h2>
+      <p class="text-gray-400 mb-6">Create a new Datastream for each Virtual Pin, then add these widgets to your Mobile Dashboard.</p>
+
+      <div class="overflow-x-auto rounded-lg border border-[#2a2a2a] mb-6">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-[#1a1a1a] border-b border-[#333]">
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Virtual Pin</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Widget Type</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Label</th>
+              <th class="text-left px-4 py-3 text-orange-400 font-bold">Settings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-400 font-bold">V0</td><td class="px-4 py-3 text-gray-300">Button (Push mode)</td><td class="px-4 py-3 text-gray-300">Forward ⬆</td><td class="px-4 py-3 text-gray-500 text-xs">Output: 0/1 · <strong class="text-yellow-400">PUSH mode</strong></td></tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-400 font-bold">V1</td><td class="px-4 py-3 text-gray-300">Button (Push mode)</td><td class="px-4 py-3 text-gray-300">Backward ⬇</td><td class="px-4 py-3 text-gray-500 text-xs">Output: 0/1 · <strong class="text-yellow-400">PUSH mode</strong></td></tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-400 font-bold">V2</td><td class="px-4 py-3 text-gray-300">Button (Push mode)</td><td class="px-4 py-3 text-gray-300">Turn Left ⬅</td><td class="px-4 py-3 text-gray-500 text-xs">Output: 0/1 · <strong class="text-yellow-400">PUSH mode</strong></td></tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-blue-400 font-bold">V3</td><td class="px-4 py-3 text-gray-300">Button (Push mode)</td><td class="px-4 py-3 text-gray-300">Turn Right ➡</td><td class="px-4 py-3 text-gray-500 text-xs">Output: 0/1 · <strong class="text-yellow-400">PUSH mode</strong></td></tr>
+            <tr class="border-b border-[#222] hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-green-400 font-bold">V4</td><td class="px-4 py-3 text-gray-300">Slider</td><td class="px-4 py-3 text-gray-300">Servo Angle</td><td class="px-4 py-3 text-gray-500 text-xs">Range: 0–180 · Unit: °</td></tr>
+            <tr class="hover:bg-[#1f1f1f]"><td class="px-4 py-3 font-mono text-purple-400 font-bold">V5</td><td class="px-4 py-3 text-gray-300">Gauge</td><td class="px-4 py-3 text-gray-300">Distance</td><td class="px-4 py-3 text-gray-500 text-xs">Range: 0–400 · Unit: cm</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn-box">
+        <div class="text-orange-400 font-bold mb-1">⚠️ Use PUSH Mode Buttons — Not Switch</div>
+        <p class="text-gray-300 text-sm">A <strong>Switch</strong> widget stays in the ON position after you release it — the car would keep moving forever. A <strong>Push Button</strong> sends 1 when you press it and 0 the moment you release. The firmware uses this 0 to call <span class="font-mono text-orange-400">stopCar()</span> — giving you direct, responsive control like a game controller.</p>
+      </div>
+    </section>
+
+    <!-- FULL CODE -->
+    <section>
+      <h2 class="section-title">The Full Firmware</h2>
+      <p class="text-gray-400 mb-6">Copy this into Arduino IDE. Replace the three credential placeholders and your WiFi name/password. Upload and drive.</p>
+
+      <pre><code class="language-cpp">// ════════════════════════════════════════════════════════════════════
+//  RAS JUST — IoT Bootcamp Session 3
+//  Final Project: Cloud-Controlled RC Car
+//  Controlled via Blynk app over WiFi
+// ════════════════════════════════════════════════════════════════════
+
+// ── Blynk Credentials (get from console.blynk.cloud) ─────────────────
+#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+// ── Libraries ─────────────────────────────────────────────────────────
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+// ── WiFi Credentials ──────────────────────────────────────────────────
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+// ── L298N Motor Driver Pin Definitions ───────────────────────────────
+#define ENA 25  // PWM speed — Motor A (left side)
+#define IN1 26  // Direction — Motor A
+#define IN2 27  // Direction — Motor A
+#define IN3 14  // Direction — Motor B (right side)
+#define IN4 12  // Direction — Motor B
+#define ENB 33  // PWM speed — Motor B (right side)
+
+// ── HC-SR04 Ultrasonic Sensor Pins ───────────────────────────────────
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+// ── SG90 Servo Motor Pin ─────────────────────────────────────────────
+#define SERVO_PIN 21
+
+// ── Global Objects ────────────────────────────────────────────────────
+Servo steeringServo;
+BlynkTimer timer;
+int motorSpeed = 200; // Default drive speed (0–255). Tune to your car.
+
+// ════════════════════════════════════════════════════════════════════
+//  MOTOR HELPER — sets PWM speed on both channels simultaneously
+// ════════════════════════════════════════════════════════════════════
+void motorSpeedWrite(int speed) {
+  analogWrite(ENA, speed);
+  analogWrite(ENB, speed);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  MOVEMENT FUNCTIONS
+//  Each function first sets the speed, then sets the direction pins.
+//  IN1=HIGH,IN2=LOW → Motor A forward.
+//  IN1=LOW,IN2=HIGH → Motor A backward.
+//  Turns use differential steering: one side forward, other backward.
+// ════════════════════════════════════════════════════════════════════
+
+void forward() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);  // Left: forward
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);  // Right: forward
+}
+
+void backward() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, LOW);  digitalWrite(IN2, HIGH); // Left: backward
+  digitalWrite(IN3, LOW);  digitalWrite(IN4, HIGH); // Right: backward
+}
+
+void turnLeft() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, LOW);  digitalWrite(IN2, HIGH); // Left: backward
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);  // Right: forward
+}
+
+void turnRight() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);  // Left: forward
+  digitalWrite(IN3, LOW);  digitalWrite(IN4, HIGH); // Right: backward
+}
+
+void stopCar() {
+  motorSpeedWrite(0);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  BLYNK VIRTUAL PIN HANDLERS
+//  Each BLYNK_WRITE() fires automatically when the app writes to
+//  the corresponding Virtual Pin. param.asInt() == 1 means the
+//  Push Button is held down; == 0 means it was released.
+// ════════════════════════════════════════════════════════════════════
+
+BLYNK_WRITE(V0) { // Forward button
+  if (param.asInt() == 1) forward();
+  else stopCar();
+}
+
+BLYNK_WRITE(V1) { // Backward button
+  if (param.asInt() == 1) backward();
+  else stopCar();
+}
+
+BLYNK_WRITE(V2) { // Left button
+  if (param.asInt() == 1) turnLeft();
+  else stopCar();
+}
+
+BLYNK_WRITE(V3) { // Right button
+  if (param.asInt() == 1) turnRight();
+  else stopCar();
+}
+
+BLYNK_WRITE(V4) { // Servo steering slider (0°–180°)
+  int angle = param.asInt();
+  steeringServo.write(angle);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  ULTRASONIC DISTANCE MEASUREMENT
+// ════════════════════════════════════════════════════════════════════
+
+float readDistanceCM() {
+  // 1. Send a clean 10µs trigger pulse
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // 2. Measure how long the echo pin stays HIGH
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000); // 30ms timeout
+
+  // 3. Convert duration to distance (speed of sound ≈ 0.0343 cm/µs)
+  if (duration == 0) return -1; // No echo = out of range
+  return duration * 0.0343 / 2.0;
+}
+
+// Called by BlynkTimer every 500ms — pushes distance to Gauge on V5
+void sendDistance() {
+  float distance = readDistanceCM();
+  if (distance &lt; 0) return;
+  Blynk.virtualWrite(V5, distance);
+
+  // Optional: fire alert event if object is closer than 10cm
+  if (distance &lt; 10.0) {
+    Blynk.logEvent("distance_alert", "Object too close!");
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  SETUP
+// ════════════════════════════════════════════════════════════════════
+void setup() {
+  Serial.begin(115200);
+
+  // Motor pins — all outputs, default to stopped
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT); pinMode(ENB, OUTPUT);
+  stopCar();
+
+  // Ultrasonic pins
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  // Servo — attach and centre at 90°
+  steeringServo.attach(SERVO_PIN);
+  steeringServo.write(90);
+
+  // Connect to Blynk cloud
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+
+  // Schedule distance readings every 500ms (non-blocking)
+  timer.setInterval(500L, sendDistance);
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LOOP — keep Blynk and timer alive. Nothing else goes here.
+// ════════════════════════════════════════════════════════════════════
+void loop() {
+  Blynk.run(); // Process cloud messages and keep connection alive
+  timer.run(); // Execute any pending timer callbacks
+}</code></pre>
+    </section>
+
+    <!-- CODE EXPLANATION -->
+    <section>
+      <h2 class="section-title">Code Walkthrough</h2>
+      <p class="text-gray-400 mb-8">How the firmware is structured and why each part is designed the way it is.</p>
+
+      <div class="grid md:grid-cols-2 gap-6 mb-8">
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">BLYNK_WRITE() — The Event System</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3">Each <span class="font-mono text-orange-400">BLYNK_WRITE(Vn)</span> is a callback — it's not called by you; Blynk calls it automatically when the app sends data. This is event-driven programming: your code sleeps until something happens, then reacts instantly.</p>
+          <p class="text-gray-300 text-sm leading-relaxed">The <span class="font-mono text-orange-400">if (param.asInt() == 1)</span> check is the key to Push Button control. When you press the button: the app sends 1 → motor function runs. When you release: the app sends 0 → <span class="font-mono text-orange-400">stopCar()</span> runs. The car never gets "stuck" moving.</p>
+        </div>
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">motorSpeedWrite() — Single Point of Control</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3">Every movement function calls <span class="font-mono text-orange-400">motorSpeedWrite(motorSpeed)</span> first. This sets PWM on both ENA and ENB simultaneously using the global <span class="font-mono text-orange-400">motorSpeed</span> variable.</p>
+          <p class="text-gray-300 text-sm leading-relaxed">The benefit: if you want to change speed globally, you only change one variable. You could even add a Blynk slider on V6 to let the user adjust <span class="font-mono text-orange-400">motorSpeed</span> live while driving.</p>
+        </div>
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">Differential (Tank) Steering — How Turns Work</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3">The RC car has no steering mechanism for the wheels — instead it uses tank-style turning. To turn left, the left motors spin backward while the right motors spin forward. This creates a rotation around the car's center.</p>
+          <p class="text-gray-300 text-sm">The servo on V4 is a <em>separate</em> steering servo (if your car chassis has one) that physically turns the front wheels. The two systems work together for smooth directional control.</p>
+        </div>
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">BlynkTimer — Non-Blocking Scheduling</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3"><span class="font-mono text-orange-400">timer.setInterval(500L, sendDistance)</span> tells the timer to call <span class="font-mono text-orange-400">sendDistance()</span> every 500 milliseconds. The <span class="font-mono text-orange-400">L</span> suffix means "long integer" — required for the timer parameter type.</p>
+          <p class="text-gray-300 text-sm">Critically, <span class="font-mono text-orange-400">timer.run()</span> in <span class="font-mono text-orange-400">loop()</span> does not block. It checks if 500 ms have elapsed, calls the function if so, and returns immediately — keeping <span class="font-mono text-orange-400">Blynk.run()</span> running at full speed.</p>
+        </div>
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">readDistanceCM() — The Measurement Chain</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3">The function sends a precise 10 µs trigger pulse, then uses <span class="font-mono text-orange-400">pulseIn()</span> to measure how many microseconds the ECHO pin stays HIGH. The 30,000 µs timeout prevents the function from hanging if no echo returns (e.g., when pointed at the sky).</p>
+          <p class="text-gray-300 text-sm">The formula <span class="font-mono text-orange-400 text-xs">duration × 0.0343 / 2</span> converts µs to cm. 0.0343 cm/µs is the speed of sound at room temperature. Divide by 2 because sound travels to the object <em>and back</em>.</p>
+        </div>
+
+        <div class="card-orange">
+          <div class="text-orange-400 font-bold mb-3">stopCar() — Safety First</div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-3"><span class="font-mono text-orange-400">stopCar()</span> does two things: sets PWM to 0 (via <span class="font-mono text-orange-400">motorSpeedWrite(0)</span>) AND sets all direction pins LOW. Both are required — cutting PWM alone might leave the motor coasting, and leaving direction pins HIGH creates a partial circuit.</p>
+          <p class="text-gray-300 text-sm">It's called in <span class="font-mono text-orange-400">setup()</span> to ensure the car doesn't lurch when the ESP32 boots, and on every button release.</p>
+        </div>
+
+      </div>
+
+      <!-- Architecture Map -->
+      <h3 class="text-xl font-bold text-white mb-4">Code Architecture at a Glance</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="card">
+          <div class="text-blue-400 font-bold mb-3 text-sm uppercase tracking-wider">Blynk Handlers</div>
+          <div class="space-y-1 text-xs font-mono">
+            <div class="text-gray-400">BLYNK_WRITE(V0) → <span class="text-green-400">forward()</span></div>
+            <div class="text-gray-400">BLYNK_WRITE(V1) → <span class="text-yellow-400">backward()</span></div>
+            <div class="text-gray-400">BLYNK_WRITE(V2) → <span class="text-blue-400">turnLeft()</span></div>
+            <div class="text-gray-400">BLYNK_WRITE(V3) → <span class="text-blue-400">turnRight()</span></div>
+            <div class="text-gray-400">BLYNK_WRITE(V4) → <span class="text-purple-400">servo.write()</span></div>
+            <div class="text-gray-400">all release   → <span class="text-red-400">stopCar()</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Motor Functions</div>
+          <div class="space-y-1 text-xs font-mono">
+            <div class="text-gray-400"><span class="text-orange-400">motorSpeedWrite(n)</span></div>
+            <div class="text-gray-400 pl-4">↓ analogWrite(ENA, n)</div>
+            <div class="text-gray-400 pl-4">↓ analogWrite(ENB, n)</div>
+            <div class="text-gray-400 mt-2"><span class="text-green-400">forward()</span> / <span class="text-yellow-400">backward()</span></div>
+            <div class="text-gray-400"><span class="text-blue-400">turnLeft()</span> / <span class="text-blue-400">turnRight()</span></div>
+            <div class="text-gray-400"><span class="text-red-400">stopCar()</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="text-purple-400 font-bold mb-3 text-sm uppercase tracking-wider">Sensor Function</div>
+          <div class="space-y-1 text-xs font-mono">
+            <div class="text-gray-400"><span class="text-purple-400">sendDistance()</span> ← timer 500ms</div>
+            <div class="text-gray-400 pl-4">↓ readDistanceCM()</div>
+            <div class="text-gray-400 pl-8">↓ pulse TRIG</div>
+            <div class="text-gray-400 pl-8">↓ pulseIn(ECHO)</div>
+            <div class="text-gray-400 pl-8">↓ return cm</div>
+            <div class="text-gray-400 pl-4">↓ virtualWrite(V5, cm)</div>
+            <div class="text-gray-400 pl-4">↓ logEvent if &lt;10cm</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUCCESS -->
+    <section>
+      <div class="success-box">
+        <div class="text-green-400 font-black text-2xl mb-3">🎉 You've Built a Cloud-Controlled RC Car</div>
+        <p class="text-gray-300 text-sm leading-relaxed mb-4">Your phone sends commands through Blynk's cloud, across the internet, down to an ESP32 on a moving vehicle, which drives real motors and reads real sensors — all in real time. That's IoT.</p>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">ESP32 connected to WiFi and Blynk cloud</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">4 motors driven through L298N H-Bridge</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Servo steering controlled from slider</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">HC-SR04 distance streamed live to app</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Proximity alert via Blynk logEvent()</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Non-blocking design with BlynkTimer</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

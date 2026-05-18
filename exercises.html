@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Exercises | RAS JUST</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    body { background-color:#0d0d0d; color:#e5e7eb; font-family:'Segoe UI',sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:8px; color:#9ca3af; font-weight:500; transition:all 0.2s; text-decoration:none; font-size:0.92rem; }
+    .sidebar-link:hover { background:rgba(249,115,22,0.12); color:#f97316; }
+    .sidebar-link.active { background:rgba(249,115,22,0.18); color:#f97316; border-left:3px solid #f97316; }
+    .section-title { font-size:1.7rem; font-weight:700; color:#f97316; margin-bottom:0.5rem; }
+    .card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:1.5rem; }
+    .card-orange { background:#1a1a1a; border:1px solid rgba(249,115,22,0.3); border-radius:12px; padding:1.5rem; }
+    .warn-box { background:rgba(249,115,22,0.08); border-left:4px solid #f97316; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .info-box { background:rgba(59,130,246,0.08); border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .tip-box  { background:rgba(34,197,94,0.08); border-left:4px solid #22c55e; border-radius:0 8px 8px 0; padding:1rem 1.25rem; }
+    .success-box { background:rgba(34,197,94,0.10); border:1px solid rgba(34,197,94,0.3); border-radius:12px; padding:1.5rem; }
+    .ex-header { background:linear-gradient(90deg,rgba(249,115,22,0.15),transparent); border-left:4px solid #f97316; border-radius:0 12px 12px 0; padding:1.25rem 1.5rem; margin-bottom:1.5rem; }
+    .ex5-header { background:linear-gradient(90deg,rgba(249,115,22,0.25),rgba(249,115,22,0.05)); border-left:4px solid #f97316; border-radius:0 12px 12px 0; padding:1.25rem 1.5rem; margin-bottom:1.5rem; }
+    pre { border-radius:10px !important; font-size:0.88rem !important; }
+    ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:#111;} ::-webkit-scrollbar-thumb{background:#f97316;border-radius:3px;}
+  </style>
+</head>
+<body class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+<aside class="w-64 min-h-screen bg-[#111111] border-r border-[#222] sticky top-0 self-start flex flex-col py-6 px-3 gap-1" style="height:100vh;overflow-y:auto;">
+  <div class="px-4 mb-6">
+    <div class="text-orange-500 font-black text-xl tracking-wide">RAS JUST</div>
+    <div class="text-gray-500 text-xs mt-1">IoT Bootcamp — Session 3</div>
+  </div>
+  <a href="index.html"     class="sidebar-link">🏠 Home &amp; Refresher</a>
+  <a href="hardware.html"  class="sidebar-link">⚙️ TT Motors &amp; L298N</a>
+  <a href="wiring.html"    class="sidebar-link">🔌 Wiring the RC Car</a>
+  <a href="exercises.html" class="sidebar-link active">💡 Class Exercises</a>
+  <a href="project.html"   class="sidebar-link">🚗 Final RC Car Project</a>
+  <div class="mt-auto px-4 pt-6 border-t border-[#222] text-gray-600 text-xs">
+    <div>IEEE RAS JUST Chapter</div>
+    <div class="text-orange-700 mt-1">Session 3 of 4</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto">
+
+  <!-- HERO -->
+  <div style="background:linear-gradient(135deg,#0d0d0d 0%,#001a0a 60%,#0d0d0d 100%);">
+    <div class="max-w-5xl mx-auto px-8 py-14">
+      <div class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Session 3 → Exercises</div>
+      <h1 class="text-5xl font-black text-white mb-3 leading-tight">Class Exercises</h1>
+      <p class="text-gray-400 max-w-2xl">Five hands-on exercises that build your skills progressively — from a simple LED toggle all the way to a cloud-controlled RC car.</p>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-8 py-12 space-y-20">
+
+    <!-- ═══════════════ EXERCISE 01 ═══════════════ -->
+    <section id="ex01">
+      <div class="ex-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 01</span>
+          <span class="text-gray-500 text-sm">~20 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">LED Control via Blynk Switch</h2>
+        <p class="text-gray-400 mt-1 text-sm">Turn an LED on and off from your phone using a Switch widget in the Blynk app.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-6">
+        <div class="space-y-4">
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Circuit Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> LED Anode (+, longer leg) → 220 Ω resistor → <span class="font-mono text-blue-400">GPIO 23</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> LED Cathode (−, shorter leg) → <span class="text-red-400 font-mono">GND</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> The 220 Ω resistor limits current and protects the LED from burning out.</li>
+            </ul>
+          </div>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Blynk App Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Add a <strong class="text-white">Switch Widget</strong> to your dashboard.</li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Assign it to <span class="font-mono text-orange-400">Virtual Pin V0</span>.</li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> The switch sends <span class="font-mono text-green-400">1</span> when ON and <span class="font-mono text-red-400">0</span> when OFF.</li>
+            </ul>
+          </div>
+          <div class="info-box text-sm">
+            <div class="text-blue-400 font-bold mb-1">How It Works</div>
+            <p class="text-gray-300">When you flip the switch, the app sends the value (1 or 0) to <span class="font-mono text-orange-400">V0</span> on the Blynk cloud. The cloud pushes it to the ESP32. The <span class="font-mono text-orange-400">BLYNK_WRITE(V0)</span> function fires, reads the value, and calls <span class="font-mono text-orange-400">digitalWrite(LED_PIN, value)</span> — turning the LED on or off.</p>
+          </div>
+        </div>
+        <div>
+          <img src="led32.png" alt="LED wired to ESP32" class="w-full rounded-lg border border-orange-500/30"/>
+          <p class="text-gray-500 text-xs text-center mt-2">LED + resistor wired to ESP32 GPIO</p>
+        </div>
+      </div>
+
+      <pre><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+
+char ssid[] = "YOUR_WIFI";
+char pass[] = "YOUR_PASS";
+
+#define LED_PIN 23
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+}
+
+// Fires every time the Switch widget on V0 changes value
+BLYNK_WRITE(V0) {
+  int value = param.asInt(); // 1 = switch ON, 0 = switch OFF
+  digitalWrite(LED_PIN, value);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════ EXERCISE 02 ═══════════════ -->
+    <section id="ex02">
+      <div class="ex-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 02</span>
+          <span class="text-gray-500 text-sm">~30 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">RGB LED — Colour Mixing with Sliders</h2>
+        <p class="text-gray-400 mt-1 text-sm">Control the red, green, and blue channels of an RGB LED independently using three Blynk sliders.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-6">
+        <div class="space-y-4">
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Circuit Setup (Common Cathode RGB)</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-red-400 mt-0.5">▸</span> Red leg → 220 Ω → <span class="font-mono text-blue-400">GPIO 23</span></li>
+              <li class="flex items-start gap-2"><span class="text-green-400 mt-0.5">▸</span> Green leg → 220 Ω → <span class="font-mono text-blue-400">GPIO 22</span></li>
+              <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">▸</span> Blue leg → 220 Ω → <span class="font-mono text-blue-400">GPIO 21</span></li>
+              <li class="flex items-start gap-2"><span class="text-gray-500 mt-0.5">▸</span> Common cathode (longest leg) → <span class="text-red-400 font-mono">GND</span></li>
+            </ul>
+          </div>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Blynk App Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-red-400 mt-0.5">▸</span> <strong class="text-white">Slider</strong> on <span class="font-mono text-orange-400">V0</span> — controls Red (range: 0–255)</li>
+              <li class="flex items-start gap-2"><span class="text-green-400 mt-0.5">▸</span> <strong class="text-white">Slider</strong> on <span class="font-mono text-orange-400">V1</span> — controls Green (range: 0–255)</li>
+              <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">▸</span> <strong class="text-white">Slider</strong> on <span class="font-mono text-orange-400">V2</span> — controls Blue (range: 0–255)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="text-white font-bold mb-3 text-sm">Colour Mixing Reference</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span class="text-gray-400">R=255, G=0, B=0 → Red</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500"></span><span class="text-gray-400">R=0, G=255, B=0 → Green</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span><span class="text-gray-400">R=0, G=0, B=255 → Blue</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="text-gray-400">R=255, G=255, B=0 → Yellow</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-cyan-400"></span><span class="text-gray-400">R=0, G=255, B=255 → Cyan</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-fuchsia-500"></span><span class="text-gray-400">R=255, G=0, B=255 → Magenta</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-white"></span><span class="text-gray-400">R=255, G=255, B=255 → White</span></div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-900 border border-gray-700"></span><span class="text-gray-400">R=0, G=0, B=0 → Off</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img src="potled3432.png" alt="Potentiometer and LED on ESP32" class="w-full rounded-lg border border-orange-500/30"/>
+          <p class="text-gray-500 text-xs text-center mt-2">Analog output (PWM) controlling LED brightness</p>
+        </div>
+      </div>
+
+      <pre><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+
+char ssid[] = "YOUR_WIFI";
+char pass[] = "YOUR_PASS";
+
+#define RED_PIN   23
+#define GREEN_PIN 22
+#define BLUE_PIN  21
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RED_PIN,   OUTPUT);
+  pinMode(GREEN_PIN, OUTPUT);
+  pinMode(BLUE_PIN,  OUTPUT);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+}
+
+// Slider V0 → controls Red brightness (0–255)
+BLYNK_WRITE(V0) {
+  int value = param.asInt();
+  analogWrite(RED_PIN, value);
+}
+
+// Slider V1 → controls Green brightness (0–255)
+BLYNK_WRITE(V1) {
+  int value = param.asInt();
+  analogWrite(GREEN_PIN, value);
+}
+
+// Slider V2 → controls Blue brightness (0–255)
+BLYNK_WRITE(V2) {
+  int value = param.asInt();
+  analogWrite(BLUE_PIN, value);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════ EXERCISE 03 ═══════════════ -->
+    <section id="ex03">
+      <div class="ex-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 03</span>
+          <span class="text-gray-500 text-sm">~30 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">Ultrasonic Distance Gauge</h2>
+        <p class="text-gray-400 mt-1 text-sm">Measure the distance to an object and display it live on a Gauge widget in the Blynk app.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-6">
+        <div class="space-y-4">
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Circuit Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> HC-SR04 VCC → <span class="text-yellow-400 font-mono">5V</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> HC-SR04 TRIG → <span class="text-blue-400 font-mono">GPIO 5</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> HC-SR04 ECHO → <span class="text-blue-400 font-mono">GPIO 18</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> HC-SR04 GND → <span class="text-red-400 font-mono">GND</span></li>
+            </ul>
+          </div>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Blynk App Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Add a <strong class="text-white">Gauge Widget</strong> → assign to <span class="font-mono text-orange-400">V0</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Set range: <span class="font-mono text-orange-400">0</span> to <span class="font-mono text-orange-400">400</span> (cm)</li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Label: "Distance (cm)"</li>
+            </ul>
+          </div>
+          <div class="warn-box text-sm">
+            <div class="text-orange-400 font-bold mb-1">Why Use BlynkTimer, Not delay()?</div>
+            <p class="text-gray-300">If you use <span class="font-mono text-red-400">delay(500)</span> to wait between measurements, the ESP32 is completely frozen for that time. <span class="font-mono text-orange-400">Blynk.run()</span> never gets called, the connection drops, and the app disconnects. <strong class="text-white">BlynkTimer</strong> schedules the function to run every 500 ms without blocking — the ESP32 keeps running Blynk.run() in between.</p>
+          </div>
+        </div>
+        <div>
+          <img src="Untitled-1.png" alt="HC-SR04 Ultrasonic Sensor" class="w-full rounded-lg border border-orange-500/30 bg-white p-3"/>
+          <p class="text-gray-500 text-xs text-center mt-2">HC-SR04 — trigger, echo, and distance formula</p>
+        </div>
+      </div>
+
+      <pre><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+
+char ssid[] = "YOUR_WIFI";
+char pass[] = "YOUR_PASS";
+
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+BlynkTimer timer; // Non-blocking timer — replaces delay()
+
+// Sends a 10µs pulse, measures echo, returns distance in centimetres
+float readDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000); // 30ms timeout
+  if (duration == 0) return -1; // No echo received
+  return duration * 0.0343 / 2.0;
+}
+
+// Called by the timer every 500ms — safe, non-blocking
+void sendDistance() {
+  float distance = readDistanceCM();
+  if (distance &lt; 0) return; // Skip invalid readings
+  Blynk.virtualWrite(V0, distance); // Push value to Gauge widget
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+  timer.setInterval(500L, sendDistance); // Schedule every 500ms
+}
+
+void loop() {
+  Blynk.run();  // Keep Blynk alive
+  timer.run();  // Check if any timer callbacks are due
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════ EXERCISE 04 ═══════════════ -->
+    <section id="ex04">
+      <div class="ex-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 04</span>
+          <span class="text-gray-500 text-sm">~20 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">Distance Alert — Push Notification</h2>
+        <p class="text-gray-400 mt-1 text-sm">Extend Exercise 03: trigger a Blynk cloud event (and optional push notification) when an object comes within 10 cm.</p>
+      </div>
+
+      <div class="space-y-6 mb-6">
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-2 text-sm">Step 1 — Blynk Console</div>
+            <p class="text-gray-400 text-sm">In the Blynk Console, go to your Template → <strong class="text-white">Events</strong> → New Event. Set Event Code to <span class="font-mono text-orange-400">distance_alert</span>. Enable push notification if desired.</p>
+          </div>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-2 text-sm">Step 2 — Same Circuit</div>
+            <p class="text-gray-400 text-sm">Same wiring as Exercise 03. TRIG → GPIO 5, ECHO → GPIO 18. Same Gauge widget on V0.</p>
+          </div>
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-2 text-sm">Step 3 — Add the Alert</div>
+            <p class="text-gray-400 text-sm">Add one <span class="font-mono text-orange-400">if</span> check inside <span class="font-mono text-orange-400">sendDistance()</span>. When distance &lt; 10 cm, call <span class="font-mono text-orange-400">Blynk.logEvent()</span>.</p>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <div class="text-green-400 font-bold mb-1">Rate Limiting on logEvent()</div>
+          <p class="text-gray-300 text-sm">Blynk limits how often an event can be fired (by default, once per minute per event code). This prevents spamming notifications. If you test and don't see a second notification immediately — that's expected. You can adjust the limit in the Blynk Console under the event settings.</p>
+        </div>
+      </div>
+
+      <pre><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+
+char ssid[] = "YOUR_WIFI";
+char pass[] = "YOUR_PASS";
+
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+BlynkTimer timer;
+
+float readDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (duration == 0) return -1;
+  return duration * 0.0343 / 2.0;
+}
+
+void sendDistance() {
+  float distance = readDistanceCM();
+  if (distance &lt; 0) return;
+
+  Blynk.virtualWrite(V0, distance); // Update Gauge
+
+  // ── NEW in Ex 04: trigger alert if object is closer than 10 cm ──
+  if (distance &lt; 10.0) {
+    Blynk.logEvent("distance_alert", "Object too close!"); // Fire event
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+  timer.setInterval(500L, sendDistance);
+}
+
+void loop() {
+  Blynk.run();
+  timer.run();
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════ EXERCISE 05 — RC CAR ═══════════════ -->
+    <section id="ex05">
+      <div class="ex5-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 05</span>
+          <span class="bg-orange-900/60 text-orange-300 font-bold px-3 py-1 rounded-full text-xs border border-orange-700/50">Final Project</span>
+          <span class="text-gray-500 text-sm">~90 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">Cloud-Controlled RC Car</h2>
+        <p class="text-gray-400 mt-1 text-sm">Put everything together — motors, ultrasonic sensor, servo, and Blynk — to drive a 4-wheel RC car from your phone over the internet.</p>
+      </div>
+
+      <!-- Overview cards -->
+      <div class="grid md:grid-cols-4 gap-4 mb-8">
+        <div class="card text-center"><div class="text-2xl mb-2">📱</div><div class="text-white font-bold text-sm mb-1">Phone</div><div class="text-gray-500 text-xs">4 push buttons + servo slider + distance gauge</div></div>
+        <div class="card text-center"><div class="text-2xl mb-2">☁️</div><div class="text-white font-bold text-sm mb-1">Blynk Cloud</div><div class="text-gray-500 text-xs">Relays commands to ESP32 in real time</div></div>
+        <div class="card text-center"><div class="text-2xl mb-2">🔲</div><div class="text-white font-bold text-sm mb-1">ESP32</div><div class="text-gray-500 text-xs">Runs firmware, drives L298N + servo + reads sensor</div></div>
+        <div class="card text-center"><div class="text-2xl mb-2">🚗</div><div class="text-white font-bold text-sm mb-1">RC Car</div><div class="text-gray-500 text-xs">4 TT motors on L298N, SG90 steering, HC-SR04</div></div>
+      </div>
+
+      <!-- L298N Pinout + Blynk Setup side by side -->
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-8">
+        <div>
+          <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
+            L298N Pinout Reference
+          </h3>
+          <img src="l298n pinout.jpg" alt="L298N Motor Driver Pinout" class="w-full rounded-lg border border-orange-500/30"/>
+          <p class="text-gray-500 text-xs text-center mt-2">L298N pin diagram — refer to this while wiring</p>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
+              Blynk Dashboard Setup
+            </h3>
+            <div class="overflow-x-auto rounded-lg border border-[#2a2a2a]">
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="bg-[#1a1a1a] border-b border-[#333]">
+                    <th class="text-left px-3 py-2 text-orange-400 font-bold">Pin</th>
+                    <th class="text-left px-3 py-2 text-orange-400 font-bold">Widget</th>
+                    <th class="text-left px-3 py-2 text-orange-400 font-bold">Settings</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-b border-[#222]"><td class="px-3 py-2 font-mono text-blue-400 font-bold">V0</td><td class="px-3 py-2 text-gray-300">Button ⬆ Forward</td><td class="px-3 py-2 text-gray-500"><span class="text-yellow-400 font-bold">PUSH mode</span></td></tr>
+                  <tr class="border-b border-[#222]"><td class="px-3 py-2 font-mono text-blue-400 font-bold">V1</td><td class="px-3 py-2 text-gray-300">Button ⬇ Backward</td><td class="px-3 py-2 text-gray-500"><span class="text-yellow-400 font-bold">PUSH mode</span></td></tr>
+                  <tr class="border-b border-[#222]"><td class="px-3 py-2 font-mono text-blue-400 font-bold">V2</td><td class="px-3 py-2 text-gray-300">Button ⬅ Left</td><td class="px-3 py-2 text-gray-500"><span class="text-yellow-400 font-bold">PUSH mode</span></td></tr>
+                  <tr class="border-b border-[#222]"><td class="px-3 py-2 font-mono text-blue-400 font-bold">V3</td><td class="px-3 py-2 text-gray-300">Button ➡ Right</td><td class="px-3 py-2 text-gray-500"><span class="text-yellow-400 font-bold">PUSH mode</span></td></tr>
+                  <tr class="border-b border-[#222]"><td class="px-3 py-2 font-mono text-green-400 font-bold">V4</td><td class="px-3 py-2 text-gray-300">Slider — Servo °</td><td class="px-3 py-2 text-gray-500">Range 0–180</td></tr>
+                  <tr><td class="px-3 py-2 font-mono text-purple-400 font-bold">V5</td><td class="px-3 py-2 text-gray-300">Gauge — Distance</td><td class="px-3 py-2 text-gray-500">Range 0–400 cm</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="warn-box text-sm">
+            <div class="text-orange-400 font-bold mb-1">⚠️ Use PUSH Mode, Not Switch</div>
+            <p class="text-gray-300">Push Button sends <span class="font-mono text-green-400">1</span> while held and <span class="font-mono text-red-400">0</span> the moment you release. The firmware uses the <span class="font-mono text-orange-400">0</span> to call <span class="font-mono text-orange-400">stopCar()</span> automatically — giving you direct, responsive control.</p>
+          </div>
+
+          <div class="card-orange text-sm">
+            <div class="text-orange-400 font-bold mb-2">Wiring Summary</div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-xs">
+              <span class="text-gray-500">ENA →</span><span class="text-blue-400">GPIO 25</span>
+              <span class="text-gray-500">IN1 →</span><span class="text-blue-400">GPIO 26</span>
+              <span class="text-gray-500">IN2 →</span><span class="text-blue-400">GPIO 27</span>
+              <span class="text-gray-500">IN3 →</span><span class="text-blue-400">GPIO 14</span>
+              <span class="text-gray-500">IN4 →</span><span class="text-blue-400">GPIO 12</span>
+              <span class="text-gray-500">ENB →</span><span class="text-blue-400">GPIO 33</span>
+              <span class="text-gray-500">TRIG →</span><span class="text-blue-400">GPIO 5</span>
+              <span class="text-gray-500">ECHO →</span><span class="text-blue-400">GPIO 18</span>
+              <span class="text-gray-500">Servo →</span><span class="text-blue-400">GPIO 21</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Firmware -->
+      <h3 class="text-lg font-bold text-white mb-4">Full Firmware</h3>
+      <pre><code class="language-cpp">// ════════════════════════════════════════════════════════════════════
+//  RAS JUST — IoT Bootcamp Session 3
+//  Exercise 05: Cloud-Controlled RC Car
+// ════════════════════════════════════════════════════════════════════
+
+#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+// ── L298N Motor Driver Pins ───────────────────────────────────────────
+#define ENA 25  // PWM speed — Motor A (left)
+#define IN1 26  // Direction — Motor A
+#define IN2 27  // Direction — Motor A
+#define IN3 14  // Direction — Motor B (right)
+#define IN4 12  // Direction — Motor B
+#define ENB 33  // PWM speed — Motor B (right)
+
+// ── HC-SR04 Ultrasonic Sensor ─────────────────────────────────────────
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+// ── SG90 Servo ────────────────────────────────────────────────────────
+#define SERVO_PIN 21
+
+Servo steeringServo;
+BlynkTimer timer;
+int motorSpeed = 200; // Default speed 0–255
+
+// ── PWM speed helper — sets both channels at once ─────────────────────
+void motorSpeedWrite(int speed) {
+  analogWrite(ENA, speed);
+  analogWrite(ENB, speed);
+}
+
+// ── Movement functions ────────────────────────────────────────────────
+void forward() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}
+
+void backward() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, LOW);  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);  digitalWrite(IN4, HIGH);
+}
+
+void turnLeft() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, LOW);  digitalWrite(IN2, HIGH); // Left: backward
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);  // Right: forward
+}
+
+void turnRight() {
+  motorSpeedWrite(motorSpeed);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);  // Left: forward
+  digitalWrite(IN3, LOW);  digitalWrite(IN4, HIGH); // Right: backward
+}
+
+void stopCar() {
+  motorSpeedWrite(0);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+}
+
+// ── Blynk handlers — fire when app writes to each virtual pin ────────
+BLYNK_WRITE(V0) { if (param.asInt() == 1) forward();   else stopCar(); }
+BLYNK_WRITE(V1) { if (param.asInt() == 1) backward();  else stopCar(); }
+BLYNK_WRITE(V2) { if (param.asInt() == 1) turnLeft();  else stopCar(); }
+BLYNK_WRITE(V3) { if (param.asInt() == 1) turnRight(); else stopCar(); }
+
+BLYNK_WRITE(V4) { // Servo slider 0°–180°
+  steeringServo.write(param.asInt());
+}
+
+// ── Ultrasonic sensor ─────────────────────────────────────────────────
+float readDistanceCM() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (duration == 0) return -1;
+  return duration * 0.0343 / 2.0;
+}
+
+void sendDistance() {
+  float distance = readDistanceCM();
+  if (distance &lt; 0) return;
+  Blynk.virtualWrite(V5, distance);
+  if (distance &lt; 10.0) {
+    Blynk.logEvent("distance_alert", "Object too close!");
+  }
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT); pinMode(ENB, OUTPUT);
+  stopCar();
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  steeringServo.attach(SERVO_PIN);
+  steeringServo.write(90); // Centre position
+
+  Blynk.begin(BLYNK_AUTH_TOKEN, ssid, pass);
+  timer.setInterval(500L, sendDistance);
+}
+
+// ── Loop ──────────────────────────────────────────────────────────────
+void loop() {
+  Blynk.run();
+  timer.run();
+}</code></pre>
+
+      <div class="mt-8 success-box">
+        <div class="text-green-400 font-black text-xl mb-3">🎉 Exercise Complete — You Built a Cloud-Controlled RC Car!</div>
+        <div class="grid md:grid-cols-3 gap-3 text-sm">
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">4 motors driven via L298N H-Bridge</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Servo steering via Blynk slider</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Real-time distance streamed to gauge</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Proximity alert via logEvent()</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Non-blocking design with BlynkTimer</span></div>
+          <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Controlled from anywhere over the internet</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>
