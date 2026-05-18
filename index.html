@@ -228,12 +228,6 @@ void setup() {
 // ── Step 5: Loop ──────────────────────────────────────────────────────
 void loop() {
   Blynk.run(); // Keep Blynk alive — ALWAYS the first line of loop()
-}
-
-// ── Step 6: Handle data coming from the app ───────────────────────────
-BLYNK_WRITE(V0) {             // Fires when app writes to Virtual Pin 0
-  int value = param.asInt();  // 1 = button pressed, 0 = released
-  // Act on value here ...
 }</code></pre>
 
       <div class="warn-box mt-4">

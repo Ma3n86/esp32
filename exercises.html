@@ -54,7 +54,7 @@
     <div class="max-w-5xl mx-auto px-8 py-14">
       <div class="text-orange-500 font-bold text-sm uppercase tracking-widest mb-3">Session 3 → Exercises</div>
       <h1 class="text-5xl font-black text-white mb-3 leading-tight">Class Exercises</h1>
-      <p class="text-gray-400 max-w-2xl">Five hands-on exercises that build your skills progressively — from a simple LED toggle all the way to a cloud-controlled RC car.</p>
+      <p class="text-gray-400 max-w-2xl">Six hands-on exercises that build your skills progressively — from a simple LED toggle all the way to a cloud-controlled RC car.</p>
     </div>
   </div>
 
@@ -400,11 +400,144 @@ void loop() {
 }</code></pre>
     </section>
 
-    <!-- ═══════════════ EXERCISE 05 — RC CAR ═══════════════ -->
+    <!-- ═══════════════ EXERCISE 05 — SERVO ═══════════════ -->
     <section id="ex05">
-      <div class="ex5-header">
+      <div class="ex-header">
         <div class="flex items-center gap-3 mb-1">
           <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 05</span>
+          <span class="text-gray-500 text-sm">~20 min</span>
+        </div>
+        <h2 class="text-2xl font-black text-white">Servo Motor Control via Blynk Slider</h2>
+        <p class="text-gray-400 mt-1 text-sm">Use a Blynk slider to sweep an SG90 servo motor to any angle between 0° and 180° in real time.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 items-start mb-6">
+        <div class="space-y-4">
+
+          <!-- Wiring -->
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Circuit Setup — Pins Required</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Servo <span class="text-yellow-300 font-semibold">Signal</span> wire (orange / yellow) → <span class="font-mono text-blue-400">GPIO 23</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Servo <span class="text-red-400 font-semibold">Power</span> wire (red) → <span class="font-mono text-yellow-400">5 V</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Servo <span class="text-gray-400 font-semibold">Ground</span> wire (brown / black) → <span class="font-mono text-red-400">GND</span></li>
+            </ul>
+            <div class="mt-3 pt-3 border-t border-[#333] grid grid-cols-3 gap-2 text-xs text-center">
+              <div class="bg-[#111] rounded p-2">
+                <div class="font-mono text-blue-400 font-bold">GPIO 23</div>
+                <div class="text-gray-500 mt-0.5">PWM Signal</div>
+              </div>
+              <div class="bg-[#111] rounded p-2">
+                <div class="font-mono text-yellow-400 font-bold">5 V</div>
+                <div class="text-gray-500 mt-0.5">Power (VCC)</div>
+              </div>
+              <div class="bg-[#111] rounded p-2">
+                <div class="font-mono text-red-400 font-bold">GND</div>
+                <div class="text-gray-500 mt-0.5">Ground</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blynk setup -->
+          <div class="card-orange">
+            <div class="text-orange-400 font-bold mb-3 text-sm uppercase tracking-wider">Blynk App Setup</div>
+            <ul class="text-gray-300 text-sm space-y-2">
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Add a <strong class="text-white">Slider Widget</strong> → assign to <span class="font-mono text-orange-400">Virtual Pin V0</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Set the slider range: <span class="font-mono text-orange-400">0</span> to <span class="font-mono text-orange-400">180</span></li>
+              <li class="flex items-start gap-2"><span class="text-orange-500 mt-0.5">▸</span> Label it <strong class="text-white">"Servo Angle"</strong> for clarity</li>
+            </ul>
+          </div>
+
+          <!-- How it works -->
+          <div class="info-box text-sm">
+            <div class="text-blue-400 font-bold mb-1">How It Works</div>
+            <p class="text-gray-300">Dragging the slider sends the angle value to <span class="font-mono text-orange-400">V0</span> via the Blynk cloud. The <span class="font-mono text-orange-400">BLYNK_WRITE(V0)</span> callback fires on the ESP32, reads the integer with <span class="font-mono text-orange-400">param.asInt()</span>, and calls <span class="font-mono text-orange-400">myServo.write(angle)</span> — moving the horn instantly.</p>
+          </div>
+
+          <!-- attach() tip -->
+          <div class="tip-box text-sm">
+            <div class="text-green-400 font-bold mb-1">Why attach(pin, 500, 2400)?</div>
+            <p class="text-gray-300">The two extra numbers are the minimum and maximum pulse widths in microseconds. The SG90's datasheet specifies <span class="font-mono text-orange-400">500 µs → 0°</span> and <span class="font-mono text-orange-400">2400 µs → 180°</span>. Passing them gives you the full mechanical range; without them the default values (544–2400) may clip the servo at one end.</p>
+          </div>
+        </div>
+
+        <!-- Right column: servo diagram placeholder -->
+        <div class="space-y-4">
+          <div class="card text-center" style="min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;">
+            <div style="font-size:4rem;">⚙️</div>
+            <div>
+              <div class="text-white font-bold mb-1">SG90 Servo</div>
+              <div class="text-gray-500 text-xs">Signal → GPIO 23 &nbsp;|&nbsp; 5 V &nbsp;|&nbsp; GND</div>
+            </div>
+          </div>
+          <div class="card text-sm">
+            <div class="text-white font-bold mb-3">Angle Reference</div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-gray-400">0°</span><span class="font-mono text-orange-400">myServo.write(0)</span><span class="text-gray-500">Full left</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">45°</span><span class="font-mono text-orange-400">myServo.write(45)</span><span class="text-gray-500">Quarter turn</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">90°</span><span class="font-mono text-orange-400">myServo.write(90)</span><span class="text-gray-500">Centre / neutral</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">135°</span><span class="font-mono text-orange-400">myServo.write(135)</span><span class="text-gray-500">Three-quarter</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">180°</span><span class="font-mono text-orange-400">myServo.write(180)</span><span class="text-gray-500">Full right</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <pre><code class="language-cpp">#define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
+#define BLYNK_TEMPLATE_NAME "YOUR_TEMPLATE_NAME"
+#define BLYNK_AUTH_TOKEN    "YOUR_AUTH_TOKEN"
+
+#define BLYNK_PRINT Serial  // Print Blynk debug info to Serial Monitor
+
+#include &lt;WiFi.h&gt;
+#include &lt;WiFiClient.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+#include &lt;ESP32Servo.h&gt;
+
+char auth[] = BLYNK_AUTH_TOKEN;
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+// ── Pin used ──────────────────────────────────────────────────────────
+// Signal (orange/yellow wire) → GPIO 23
+// Power  (red wire)           → 5 V
+// Ground (brown/black wire)   → GND
+#define SERVO_PIN 23
+
+Servo myServo;
+
+// Fires every time the Slider on V0 changes value
+BLYNK_WRITE(V0)
+{
+  int angle = param.asInt(); // Value sent by slider: 0–180
+
+  myServo.write(angle);
+
+  Serial.print("Servo Angle: ");
+  Serial.println(angle);
+}
+
+void setup()
+{
+  Serial.begin(115200);
+
+  // attach(pin, minPulse_µs, maxPulse_µs) — full SG90 range
+  myServo.attach(SERVO_PIN, 500, 2400);
+
+  Blynk.begin(auth, ssid, pass);
+}
+
+void loop()
+{
+  Blynk.run();
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════ EXERCISE 06 — RC CAR ═══════════════ -->
+    <section id="ex06">
+      <div class="ex5-header">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="bg-orange-500 text-white font-black px-3 py-1 rounded-full text-sm">Ex 06</span>
           <span class="bg-orange-900/60 text-orange-300 font-bold px-3 py-1 rounded-full text-xs border border-orange-700/50">Final Project</span>
           <span class="text-gray-500 text-sm">~90 min</span>
         </div>
@@ -484,7 +617,7 @@ void loop() {
       <h3 class="text-lg font-bold text-white mb-4">Full Firmware</h3>
       <pre><code class="language-cpp">// ════════════════════════════════════════════════════════════════════
 //  RAS JUST — IoT Bootcamp Session 3
-//  Exercise 05: Cloud-Controlled RC Car
+//  Exercise 06: Cloud-Controlled RC Car
 // ════════════════════════════════════════════════════════════════════
 
 #define BLYNK_TEMPLATE_ID   "YOUR_TEMPLATE_ID"
@@ -610,7 +743,7 @@ void loop() {
 }</code></pre>
 
       <div class="mt-8 success-box">
-        <div class="text-green-400 font-black text-xl mb-3">🎉 Exercise Complete — You Built a Cloud-Controlled RC Car!</div>
+        <div class="text-green-400 font-black text-xl mb-3">🎉 Exercise 06 Complete — You Built a Cloud-Controlled RC Car!</div>
         <div class="grid md:grid-cols-3 gap-3 text-sm">
           <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">4 motors driven via L298N H-Bridge</span></div>
           <div class="flex items-start gap-2"><span class="text-green-400 mt-0.5">✓</span><span class="text-gray-300">Servo steering via Blynk slider</span></div>
